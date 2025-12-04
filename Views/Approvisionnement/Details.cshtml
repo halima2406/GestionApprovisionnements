@@ -1,0 +1,125 @@
+@model Approvisionnement
+
+@{
+    ViewData["Title"] = "Détails de l'approvisionnement";
+}
+
+<div class="row">
+    <div class="col-12">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2 mb-0">Détails de l'approvisionnement</h1>
+            <a href="@Url.Action("Index")" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-2"></i>Retour à la liste
+            </a>
+        </div>
+        
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="card-title mb-3">Informations générales</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Référence :</dt>
+                            <dd class="col-sm-8"><strong>@Model.Reference</strong></dd>
+                            
+                            <dt class="col-sm-4">Date :</dt>
+                            <dd class="col-sm-8">@Model.DateApprovisionnement.ToString("dd/MM/yyyy")</dd>
+                            
+                            <dt class="col-sm-4">Fournisseur :</dt>
+                            <dd class="col-sm-8">@Model.Fournisseur?.NomFournisseur</dd>
+                            
+                            <dt class="col-sm-4">Statut :</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.Statut == StatutApprovisionnement.Recu)
+                                {
+                                    <span class="badge bg-success">Reçu</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="card-title mb-3">Observations</h5>
+                        <p>@(Model.Observations ?? "Aucune observation")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Articles commandés</h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Quantité</th>
+                                <th>Prix unitaire</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Details != null && Model.Details.Any())
+                            {
+                                @foreach (var detail in Model.Details)
+                                {
+                                    <tr>
+                                        <td>@detail.Article?.NomArticle</td>
+                                        <td>@detail.Quantite</td>
+                                        <td>@detail.PrixUnitaire.ToString("N0") FCFA</td>
+                                        <td><strong>@detail.Montant.ToString("N0") FCFA</strong></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>TOTAL:</strong></td>
+                                <td><strong class="text-primary fs-5">@Model.MontantTotal.ToString("N0") FCFA</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="d-flex justify-content-end gap-2">
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">
+                <i class="bi bi-pencil me-2"></i>Modifier
+            </a>
+            <button type="button" class="btn btn-danger" onclick="supprimerApprovisionnement(@Model.Id)">
+                <i class="bi bi-trash me-2"></i>Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function supprimerApprovisionnement(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet approvisionnement ?')) {
+                fetch(`/Approvisionnement/Delete/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '/Approvisionnement';
+                    } else {
+                        alert('Erreur : ' + data.message);
+                    }
+                });
+            }
+        }
+    </script>
+}
